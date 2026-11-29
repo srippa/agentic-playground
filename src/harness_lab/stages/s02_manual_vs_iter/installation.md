@@ -6,10 +6,10 @@
 
 ## What Will Be Installed & Why
 
-1. **No Mandatory Core Framework Installs:** Stage 2 builds on Stage 1's `pydantic-ai-slim[openai]` and Track A's `httpx` + `pydantic`.
-2. **Optional `tzdata` Package:** Ensures cross-platform IANA timezone support (`zoneinfo`) if timezone-aware scheduling/clock tools are tested cleanly inside sandbox drills.
+1. **No Mandatory Core Framework Installs:** Stage 2 builds directly on Stage 1's installed `pydantic-ai==2.75.0` full package and Track A's `httpx` + `pydantic`.
+2. **Optional `tzdata` Package:** macOS already includes system `/usr/share/zoneinfo`, so `tzdata` is only needed if you want portable cross-platform IANA timezone data bundled inside the venv for timezone-aware scheduling/clock tools.
 3. **Verify `pydantic-ai` v2 Loop & Capability Symbols:** Confirm `Agent.iter`, `AbstractCapability`, `Hooks`, and `UsageLimits` exist in the installed `pydantic-ai` version before authoring Track B.
-4. **Optional Local `chaos` Model Tag (Ollama / LM Studio):** A intentionally tiny/weaker local model used *only* for testing JSON schema retry exhaustion and malformed tool-call stress drills (never loaded concurrently with large models without checking our 64 GB memory budget).
+4. **Optional Local `chaos` Model Tag (Ollama / LM Studio):** Our configured `chaos` profile in `models.toml` is `qwen3:4b` (~3.5 GB), an intentionally tiny/weaker local model used *only* for testing JSON schema retry exhaustion and malformed tool-call stress drills (optional/deferrable — never loaded concurrently with large models without checking our 64 GB memory budget).
 
 ---
 
@@ -27,33 +27,36 @@
 
 ```zsh
 # 1. Verify pydantic-ai v2 symbols already installed from Stage 1
-uv run python -c "import pydantic_ai; from pydantic_ai.usage import UsageLimits; print(pydantic_ai.__version__, UsageLimits)"
+uv run python -c "import pydantic_ai; from pydantic_ai import Agent, UsageLimits; from pydantic_ai.capabilities import AbstractCapability, Hooks; print(pydantic_ai.__version__, Agent.iter, AbstractCapability, Hooks, UsageLimits)"
 
-# 2. Optional: add tzdata if needed for timezone-aware tools
+# 2. Optional: add tzdata if needed for portable cross-platform timezone-aware tools
 # uv add tzdata
 
-# 3. Optional: pull weak local model tag for chaos/retry drills (confirm exact tag & size in Q&A)
-# ollama pull <approved-chaos-model-tag>
+# 3. Optional: pull configured chaos model tag (`qwen3:4b`, ~3.5 GB) for live retry/chaos drills (deferrable)
+# ollama pull qwen3:4b
 ```
 
 ---
 
 ## Q&A & Discussion Log
 
-- **Q1:**
-- **A1:**
+- **Q1:** Should we install optional `tzdata` or pull the local `chaos` model (`qwen3:4b`) now?
+- **A1:** Run the `pydantic-ai` v2 symbol check only; skip `tzdata` until actually needed (macOS already ships `/usr/share/zoneinfo`); defer pulling `qwen3:4b` until the stage where we load local models.
 
 ---
 
 ## Decisions & Approval
 
-- **Status:** `pending`
-- **Install `tzdata`?:** *(TBD in Q&A: yes/no)*
-- **Chaos Model Tag Approved (if any):** *(TBD in Q&A)*
-- **User Explicit Approval:** *(waiting for user go-ahead)*
+- **Status:** `approved`
+- **Install `tzdata`?:** No (deferred unless needed; macOS provides system zoneinfo)
+- **Chaos Model Tag Approved (if any):** Deferred to live-model stage (`qwen3:4b` remains configured in `models.toml`)
+- **User Explicit Approval:** Approved symbol check only; skipped `tzdata` and deferred `qwen3:4b` pull (2026-11-29)
 
 ---
 
 ## Verification Output
 
-*(Append verified import check output, any `uv add` output, and `ollama list` after approved execution.)*
+```zsh
+$ uv run python -c "import pydantic_ai; from pydantic_ai import Agent, UsageLimits; from pydantic_ai.capabilities import AbstractCapability, Hooks; print(pydantic_ai.__version__, Agent.iter, AbstractCapability, Hooks, UsageLimits)"
+2.75.0 <function Agent.iter at 0x10d69bce0> <class 'pydantic_ai.capabilities.abstract.AbstractCapability'> <class 'pydantic_ai.capabilities.hooks.Hooks'> <class 'pydantic_ai.usage.UsageLimits'>
+```

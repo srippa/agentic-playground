@@ -1,9 +1,9 @@
 # Session Handoff — Resume Course in a New Antigravity Conversation
 
-- **Last Updated:** 2026-11-26
+- **Last Updated:** 2026-11-29
 - **Workspace:** `agentic-playground` (repository root)
-- **Active Cursor:** `Stage 2 → Gate 1` ([s02_manual_vs_iter/reading.md](../src/harness_lab/stages/s02_manual_vs_iter/reading.md))
-- **Current Build State:** **Stages 0 and 1 are complete and verified (`53 passed, 1 deselected`, `ruff` clean).** Installed `uv 0.13.10`, Python `3.13.18`, `Ollama.app 0.40.18` (live-verified `REACHABLE`; model pulls deferred), `pydantic-ai==2.75.0`, `httpx`, `pydantic`, `rich`, `pytest`, and `ruff`. Implemented Stage 0 core (`config.py`, `cli.py`, `core/tracer.py`, `core/wire_tap.py`, `core/sandbox.py`, `s00_foundations/run.py`) and Stage 1 (`track_a_raw.py`, `track_b_pydantic.py`, `s01_raw_vs_pydantic/run.py`, `lab stage 1 --xray` comparator). ADRs [001-runtime-and-wire-tap.md](./decisions/001-runtime-and-wire-tap.md) and [002-model-config-and-thinking.md](./decisions/002-model-config-and-thinking.md) are both `accepted`.
+- **Active Cursor:** `Stage 3 → Gate 1` ([s03_tools_guardrails/reading.md](../src/harness_lab/stages/s03_tools_guardrails/reading.md))
+- **Current Build State:** **Stages 0, 1, and 2 are complete and verified (`75 passed, 1 deselected`, `ruff` clean).** Installed `uv 0.13.10`, Python `3.13.18`, `Ollama.app 0.40.18` (live-verified `REACHABLE`; model pulls deferred), `pydantic-ai==2.75.0`, `httpx`, `pydantic`, `rich`, `pytest`, and `ruff`. Implemented Stage 0 core (`config.py`, `cli.py`, `core/tracer.py`, `core/wire_tap.py`, `core/sandbox.py`, `s00_foundations/run.py`), Stage 1 (`track_a_raw.py`, `track_b_pydantic.py`, `s01_raw_vs_pydantic/run.py`, `lab stage 1 --xray`), and Stage 2 (`tools.py`, `track_a_loop.py`, `track_b_iter.py`, `s02_manual_vs_iter/run.py`, `lab stage 2` with `--mode`, `--output-mode`, `--scenario`, `--step`, `--xray`). ADRs [001-runtime-and-wire-tap.md](./decisions/001-runtime-and-wire-tap.md), [002-model-config-and-thinking.md](./decisions/002-model-config-and-thinking.md), and [003-loop-and-structured-output.md](./decisions/003-loop-and-structured-output.md) are all `accepted`.
 
 ---
 
@@ -21,10 +21,10 @@
 4. **Hybrid Lab Architecture (Stages 0–5 + Stage 6 Capstone):**
    - **Stages 0–5:** Pure Harness Lab with zero domain boilerplate, confining all tools, SQLite DBs, subprocesses, and untrusted test fixtures to `sandbox_data/`.
    - **Stage 6:** Realistic multi-agent **Trip-Planner mini-capstone** combining Stage 2 loops/structured outputs, Stage 3 sandboxed tools + Human-in-the-Loop approval, Stage 4 local `FastMCP` notes/KV store, Stage 5 hybrid memory + compaction, and Stage 6 OTel/`--xray` observability + evals.
-5. **Dual-Track "No Magic" Discipline (Track A ↔ Track B):**
-   - **Track A** raw harness code stays strictly framework-free (`stdlib`, `httpx`, `pydantic`, `mcp` SDK only — never `pydantic-ai`).
+5. **Dual-Track "No Magic" Discipline (Track A ↔ Track B, with Stage 3+ Pivot):**
+   - **Track A** raw harness code in Stages 0–2.1 stays strictly framework-free (`stdlib`, `httpx`, `pydantic`, `mcp` SDK only — never `pydantic-ai`).
    - **Track B** uses idiomatic PydanticAI v2 (`Agent.iter()`, `AbstractCapability`, `Hooks`, `WrapperToolset`, `ProcessHistory`, `MCPToolset`).
-   - Both tracks are inspected live side-by-side via a toggleable Rich CLI `--xray` inspector and wire-level JSONL traces.
+   - **Accepted ADR `003` Pivot (Stages 3–6):** Stages 0–2.1 remain permanent framework-free baselines; starting in Stage 3, retire parallel Track A agent loops and build PydanticAI v2-first while relying on Stage 0's `--xray` `WireTapTransport` for wire transparency (keeping pure stdlib/SQLite engines where natural and an optional JSON-RPC peek in Stage 4).
 6. **Per-Stage Directories & Strict 4-Gate Interactive Course Protocol:**
    - Every stage lives in `src/harness_lab/stages/s0N_<name>/` (`README.md`, `reading.md`, `installation.md`, plus future `run.py`, `scripts/`, `notes.md`) rather than single numbered files so reading guides, install logs, scripts, and stage docs stay organized cleanly.
    - Every stage enforces four **Hard-Stop Gates** ([COURSE.md](../COURSE.md)):
@@ -83,9 +83,10 @@ All `reading.md` and `installation.md` files currently start at `Status: pending
 
 ## 4. Current Runtime Facts & Queued Future Decisions
 
-1. **Tooling Installed & Verified:** `uv 0.13.10`, Python `3.13.18` (`.python-version` pinned), `Ollama.app 0.40.18` (`REACHABLE`, `/v1` `ok`).
-2. **Deferred Model Pulls:** Local Ollama model pulls are deferred until needed (e.g., Stage 1 live experiments); `OLLAMA_MAX_LOADED_MODELS=3` and `OLLAMA_CONTEXT_LENGTH=32768` remain to be configured when running live local models.
-3. **Future-Stage Notes Recorded:** `embeddinggemma-2:270m` penciled in for Stage 5 `embed` (`s05_memory_lab/installation.md`), `apple/container` microVMs noted for Stage 3 ADR `004` (`s03_tools_guardrails/reading.md`), and `tev1` noted as the concrete Ollama alternative for `tinyjev` (`models.md`).
+1. **Tooling Installed & Verified:** `uv 0.13.10`, Python `3.13.18` (`.python-version` pinned), `Ollama.app 0.40.18` (`REACHABLE`, `/v1` `ok`), `pydantic-ai==2.75.0`. macOS already ships 598 IANA timezones in `/usr/share/zoneinfo`, so `tzdata` remains skipped unless cross-platform bundling is needed.
+2. **Deferred Model Pulls:** Local Ollama model pulls (`workhorse`, `fast`, `chaos` `qwen3:4b`) remain deferred until live-model testing; `OLLAMA_MAX_LOADED_MODELS=3` and `OLLAMA_CONTEXT_LENGTH=32768` remain to be configured when running live local models.
+3. **PydanticAI v2.75.0 Implementation Notes (Stage 2):** `Agent.__init__` uses `retries=AgentRetries(output=..., tools=...)` (not `output_retries=`); `AbstractCapability` subclasses must not define an `on_event` field (which overrides `AbstractCapability.on_event` and forces `request_stream` mode — use `event_sink`); on `OllamaProvider`, `PromptedOutput` sends `response_format={'type': 'json_object'}` alongside the prompt schema.
+4. **Future-Stage Notes Recorded:** `embeddinggemma-2:270m` penciled in for Stage 5 `embed` (`s05_memory_lab/installation.md`), `apple/container` microVMs noted for Stage 3 ADR `004` (`s03_tools_guardrails/reading.md`), and `tev1` noted as the concrete Ollama alternative for `tinyjev` (`models.md`).
 
 ---
 
@@ -95,4 +96,4 @@ All `reading.md` and `installation.md` files currently start at `Status: pending
 
 **Or paste the full explicit prompt:**
 
-> Let's resume our `agentic-playground` course from `docs/session-handoff.md` and `docs/progress.md`. Please read `docs/session-handoff.md`, `docs/progress.md`, `COURSE.md`, and `AGENTS.md`, activate the `stage-runner` skill, and start **Stage 2 — Gate 1** using `src/harness_lab/stages/s02_manual_vs_iter/README.md` and `src/harness_lab/stages/s02_manual_vs_iter/reading.md`. Do **not** run any installations or write code yet — present the Stage 2 reading materials and focus questions so we can discuss them first.
+> Let's resume our `agentic-playground` course from `docs/session-handoff.md` and `docs/progress.md`. Please read `docs/session-handoff.md`, `docs/progress.md`, `COURSE.md`, and `AGENTS.md`, activate the `stage-runner` skill, and start **Stage 3 — Gate 1** using `src/harness_lab/stages/s03_tools_guardrails/README.md` and `src/harness_lab/stages/s03_tools_guardrails/reading.md`. Do **not** run any installations or write code yet — present the Stage 3 reading materials and focus questions so we can discuss them first.

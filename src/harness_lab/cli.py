@@ -139,6 +139,41 @@ def build_parser() -> argparse.ArgumentParser:
         default=Path("traces"),
         help="Directory for redacted JSONL wire traces",
     )
+    stage_parser.add_argument(
+        "--mode",
+        choices=("both", "manual", "pydantic"),
+        default="both",
+        help="Stage 2+ track mode: both, manual (Track A), or pydantic (Track B)",
+    )
+    stage_parser.add_argument(
+        "--output-mode",
+        choices=("tool", "native", "prompted"),
+        default="tool",
+        help="Stage 2 Track B structured output mode",
+    )
+    stage_parser.add_argument(
+        "--scenario",
+        choices=("multi-hop", "self-correct", "chaos"),
+        default="multi-hop",
+        help="Stage 2 offline stress scenario",
+    )
+    stage_parser.add_argument(
+        "--max-steps",
+        type=int,
+        default=5,
+        help="Maximum loop iterations / model requests per track",
+    )
+    stage_parser.add_argument(
+        "--max-retries",
+        type=int,
+        default=2,
+        help="Maximum structured output validation retries per track",
+    )
+    stage_parser.add_argument(
+        "--step",
+        action="store_true",
+        help="Enable interactive step debugger on Track B Agent.iter() nodes",
+    )
     return parser
 
 
@@ -273,9 +308,49 @@ def main(argv: Sequence[str] | None = None, *, console: Console | None = None) -
             render_stage1_report(report, out, xray=args.xray)
             return 0
 
+        if args.stage_num == 2:
+            os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
+            from harness_lab.stages.s02_manual_vs_iter.run import (
+                render_stage2_report,
+                run_stage2,
+            )
+
+            try:
+                config = load_config(args.config)
+                report_s2 = asyncio.run(
+                    run_stage2(
+                        config,
+                        profile_name=args.profile,
+                        mode=args.mode,
+                        scenario=args.scenario,
+                        output_mode=args.output_mode,
+                        stream=args.stream,
+                        offline=args.offline,
+                        step=args.step,
+                        max_steps=args.max_steps,
+                        max_output_retries=args.max_retries,
+                        temperature=args.temperature,
+                        reasoning_effort=args.reasoning_effort,
+                        prompt=args.prompt,
+                        traces_dir=args.traces_dir,
+                        console=out,
+                    )
+                )
+            except (ConfigError, ValueError) as exc:
+                out.print(f"[bold red]Config/Stage error:[/bold red] {exc}")
+                return 2
+            except httpx.HTTPError as exc:
+                out.print(
+                    f"[bold red]Runtime HTTP error:[/bold red] {exc}\n"
+                    "[yellow]Hint:[/yellow] Check `uv run lab doctor` or retry with `--offline`."
+                )
+                return 1
+            render_stage2_report(report_s2, out, xray=args.xray)
+            return 0
+
         out.print(
             f"[yellow]lab stage {args.stage_num}[/yellow] runner is not implemented yet "
-            "(implemented: Stage 1)."
+            "(implemented: Stages 1, 2)."
         )
         return 0
 
