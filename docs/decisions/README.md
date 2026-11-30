@@ -8,6 +8,7 @@ Short (under 1 page) records capturing every meaningful design choice across Sta
 - [001-runtime-and-wire-tap.md](./001-runtime-and-wire-tap.md) — Local 64 GB Runtime Strategy & Wire-Tap Transport (`Status: accepted`)
 - [002-model-config-and-thinking.md](./002-model-config-and-thinking.md) — Model Config, Thinking Separation & Wire Comparator (`Status: accepted`)
 - [003-loop-and-structured-output.md](./003-loop-and-structured-output.md) — Agent Loop, Structured Output Modes, Capabilities & Stage 3+ Track B Pivot (`Status: accepted`)
+- [004-tool-safety-and-hitl.md](./004-tool-safety-and-hitl.md) — Tool Sandboxing, `WrapperToolset` Guardrails & HITL Approval (`Status: accepted`)
 
 ## Template (`NNN-short-title.md`)
 

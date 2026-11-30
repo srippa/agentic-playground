@@ -35,19 +35,22 @@ uv run python -c "import sqlite3; c=sqlite3.connect(':memory:'); print([r[0] for
 
 ## Q&A & Discussion Log
 
-- **Q1:**
-- **A1:**
+- **Q1:** Should we install `aiosqlite` early in Stage 3 (shared with Stage 5) or stick to Python 3.13 stdlib `sqlite3`?
+- **A1:** Skip `aiosqlite` for Stage 3 to keep Stage 3 zero-new-dependency (`sqlite3` + `asyncio.to_thread`); revisit `aiosqlite` at Stage 5 Gate 2. `pydantic-ai==2.75.0` is already installed from Stage 1 and local Ollama model pulls remain deferred.
 
 ---
 
 ## Decisions & Approval
 
-- **Status:** `pending`
-- **Install `aiosqlite` in Stage 3?:** *(TBD in Q&A: yes/no)*
-- **User Explicit Approval:** *(waiting for user go-ahead)*
+- **Status:** `approved`
+- **Install `aiosqlite` in Stage 3?:** No (skipped; revisit in Stage 5)
+- **User Explicit Approval:** Yes (2026-11-29 — verified stdlib `sqlite3` FTS5 support; skipped `uv add aiosqlite`)
 
 ---
 
 ## Verification Output
 
-*(Append SQLite `PRAGMA compile_options` output and any `uv add aiosqlite` logs after approved execution.)*
+```zsh
+$ uv run python -c "import sqlite3; c=sqlite3.connect(':memory:'); print([r[0] for r in c.execute('PRAGMA compile_options') if 'FTS' in r[0]])"
+['ENABLE_FTS3', 'ENABLE_FTS3_PARENTHESIS', 'ENABLE_FTS4', 'ENABLE_FTS5']
+```

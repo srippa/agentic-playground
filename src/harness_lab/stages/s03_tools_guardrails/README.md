@@ -27,10 +27,10 @@ Do **not** implement ahead. Each part follows **Plan First → Implement & Run O
 
 | Part | Scope | Key Deliverables | Status |
 | :--- | :--- | :--- | :--- |
-| **Part 3.1** | Sandboxed Safe Local Tool Suite | Safe AST `eval_math` (no `eval()`/`exec()`), `sandbox_data/` resolved-path file tools, sandboxed `sqlite3` query helper, and `asyncio.create_subprocess_exec(..., shell=False)` allowlisted runner | ⬜ Not started |
-| **Part 3.2** | Track A Tool Guardrails & Artifact Spill | Manual pre-execution permission gate, `sandbox_data/` untrusted-fixture framing, and large-output truncation spilling full output to `sandbox_data/.tool_outputs/` | ⬜ Not started |
-| **Part 3.3** | Track B `WrapperToolset` & `DeferredToolRequests` | Idiomatic PydanticAI `WrapperToolset` (logging, truncation, path enforcement) + `DeferredToolRequests` pausing mutating tools for explicit human confirmation | ⬜ Not started |
-| **Part 3.4** | Offline Security & Injection Test Suite | Deterministic `TestModel` / `FunctionModel` pytest cases asserting path traversal (`../`) blocks, shell/eval rejections, output truncation, and deferred HITL approval | ⬜ Not started |
+| **Part 3.1** | Sandboxed Safe Local Tool Suite | Safe AST `eval_math` (no `eval()`/`exec()`), `sandbox_data/` resolved-path file tools, sandboxed `sqlite3` query helper, and `asyncio.create_subprocess_exec(..., shell=False)` allowlisted runner | ✅ Done |
+| **Part 3.2** | Track A Tool Guardrails & Artifact Spill | Manual pre-execution permission gate, `sandbox_data/` untrusted-fixture framing, and large-output truncation spilling full output to `sandbox_data/.tool_outputs/` | ✅ Done |
+| **Part 3.3** | Track B `WrapperToolset` & `DeferredToolRequests` | Idiomatic PydanticAI `WrapperToolset` (logging, truncation, path enforcement) + `DeferredToolRequests` pausing mutating tools for explicit human confirmation | ✅ Done |
+| **Part 3.4** | Offline Security & Injection Test Suite | Deterministic `TestModel` / `FunctionModel` pytest cases asserting path traversal (`../`) blocks, shell/eval rejections, output truncation, and deferred HITL approval | ✅ Done |
 
 ---
 

@@ -153,9 +153,36 @@ def build_parser() -> argparse.ArgumentParser:
     )
     stage_parser.add_argument(
         "--scenario",
-        choices=("multi-hop", "self-correct", "chaos"),
-        default="multi-hop",
-        help="Stage 2 offline stress scenario",
+        type=str,
+        default=None,
+        help=(
+            "Stage scenario (Stage 2: multi-hop/self-correct/chaos; "
+            "Stage 3: context-bomb/hitl-approve/hitl-deny/injection/doom-loop)"
+        ),
+    )
+    stage_parser.add_argument(
+        "--truncation",
+        choices=("off", "hard", "spill"),
+        default="spill",
+        help="Stage 3 WrapperToolset output truncation mode",
+    )
+    stage_parser.add_argument(
+        "--max-inline-chars",
+        type=int,
+        default=4_000,
+        help="Stage 3 inline tool-output char budget before truncation/spill",
+    )
+    stage_parser.add_argument(
+        "--hitl",
+        choices=("prompt", "approve", "deny"),
+        default="prompt",
+        help="Stage 3 HITL approval handler mode",
+    )
+    stage_parser.add_argument(
+        "--sandbox-dir",
+        type=Path,
+        default=None,
+        help="Optional override for Stage 3 sandbox_data directory",
     )
     stage_parser.add_argument(
         "--max-steps",
@@ -315,6 +342,14 @@ def main(argv: Sequence[str] | None = None, *, console: Console | None = None) -
                 run_stage2,
             )
 
+            s2_scenario = args.scenario or "multi-hop"
+            if s2_scenario not in ("multi-hop", "self-correct", "chaos"):
+                out.print(
+                    f"[bold red]Config/Stage error:[/bold red] invalid Stage 2 scenario "
+                    f"'{s2_scenario}'."
+                )
+                return 2
+
             try:
                 config = load_config(args.config)
                 report_s2 = asyncio.run(
@@ -322,7 +357,7 @@ def main(argv: Sequence[str] | None = None, *, console: Console | None = None) -
                         config,
                         profile_name=args.profile,
                         mode=args.mode,
-                        scenario=args.scenario,
+                        scenario=s2_scenario,
                         output_mode=args.output_mode,
                         stream=args.stream,
                         offline=args.offline,
@@ -348,9 +383,51 @@ def main(argv: Sequence[str] | None = None, *, console: Console | None = None) -
             render_stage2_report(report_s2, out, xray=args.xray)
             return 0
 
+        if args.stage_num == 3:
+            os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
+            from harness_lab.stages.s03_tools_guardrails.run import (
+                render_stage3_report,
+                run_stage3,
+            )
+
+            s3_scenario = args.scenario or "context-bomb"
+            try:
+                config = load_config(args.config)
+                report_s3 = asyncio.run(
+                    run_stage3(
+                        config,
+                        profile_name=args.profile,
+                        scenario=s3_scenario,
+                        offline=args.offline,
+                        truncation_mode=args.truncation,
+                        max_inline_chars=args.max_inline_chars,
+                        hitl_mode=args.hitl,
+                        sandbox_root=args.sandbox_dir,
+                        max_steps=max(args.max_steps, 8)
+                        if args.max_steps == 5
+                        else args.max_steps,
+                        temperature=args.temperature,
+                        reasoning_effort=args.reasoning_effort,
+                        prompt=args.prompt,
+                        traces_dir=args.traces_dir,
+                        console=out,
+                    )
+                )
+            except (ConfigError, ValueError) as exc:
+                out.print(f"[bold red]Config/Stage error:[/bold red] {exc}")
+                return 2
+            except httpx.HTTPError as exc:
+                out.print(
+                    f"[bold red]Runtime HTTP error:[/bold red] {exc}\n"
+                    "[yellow]Hint:[/yellow] Check `uv run lab doctor` or retry with `--offline`."
+                )
+                return 1
+            render_stage3_report(report_s3, out, xray=args.xray)
+            return 0
+
         out.print(
             f"[yellow]lab stage {args.stage_num}[/yellow] runner is not implemented yet "
-            "(implemented: Stages 1, 2)."
+            "(implemented: Stages 1, 2, 3)."
         )
         return 0
 
