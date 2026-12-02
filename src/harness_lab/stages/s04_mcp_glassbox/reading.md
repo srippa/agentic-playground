@@ -32,12 +32,17 @@
 
 *(Recorded during Gate 1 chat before moving to Gate 2.)*
 
-- **Open Questions:**
+- **Open Questions:** None blocking Gate 2.
 - **Key Takeaways:**
+  1. **Tools vs. Resources (and the Travel-App Hybrid):** Tools are model-controlled (`POST`/RPC); Resources are application/user-controlled (`GET` on addressable URIs). Because standard LLM APIs only expose native `tools` (not a native resource-read channel), the boundary feels blurry in practice. Strong apps use a **Hot Push + Cold Pull** split: push small, stable, high-signal context via MCP Resources at session start (KV-cache friendly) and pull volatile/filtered queries on demand via Tools.
+  2. **Personal DB vs. Live Relevancy (Enrichment Pass + Dual Projections):** Separate a batch/on-demand **refresh pass** (stamping `source`, `status`, `verified_at`, keeping personal prose separate from machine-refreshed facts) from fast interactive chat. Strip raw URLs/HTML from the LLM view (`place_id` + compact facts) while preserving source URLs in the sidecar/DB for deterministic human verification (zero hallucinated URLs, smaller token/injection surface).
+  3. **MCP Prompts vs. Agent Skills & Prompt Rot:** MCP Prompts are user-controlled server-generated templates (able to embed live server state); Skills (`SKILL.md`) are Git-tracked local bundles with model/user progressive disclosure. Capability-crutch prose rots across model upgrades in *both* Skills and MCP Prompts; keep prose thin/policy-only, push hard invariants into deterministic harness code, and ablation-test scaffolding on model upgrades (Stage 6 evals).
+  4. **Direct Python Tools vs. MCP vs. CLI:** Direct in-process Python tools win for core high-frequency primitives like `read_file` (lowest latency, tight path containment, truncation, and nonced framing). MCP earns its IPC boundary for cross-host reuse, domain-aware storage (e.g., an Obsidian vault), or external systems — **but server-side quality does not replace harness-side guardrails** (tool subset filtering, prefixing, truncation/spill, HITL approval, and guarding against tool-description poisoning/"rug pulls"). Sandboxed CLI (`shell=False` / containers) offers the smallest context footprint for wide dev toolchains.
+  5. **Transports (`stdio` vs. Streamable HTTP) & Connectors:** `stdio` (`1 client = 1 subprocess`, zero open ports, strict `stderr`-only logging because `stdout` IS the JSON-RPC wire) is the local default; Streamable HTTP (unified `/mcp` endpoint replacing legacy HTTP+SSE) is standard for remote servers *and* useful locally (`127.0.0.1`) when multiple local clients share one stateful/heavy daemon. Consumer "Connectors" are a UX/product layer (often wrapping remote MCP + managed OAuth, or proprietary native REST adapters), whereas MCP is the open wire protocol.
 
 ---
 
 ## Gate 1 Sign-Off
 
-- **Status:** `pending`
-- **Approved by User:** *(waiting for user confirmation to open `installation.md`)*
+- **Status:** `approved` (2026-12-01)
+- **Approved by User:** Yes (`"lets go to gate 2"`)

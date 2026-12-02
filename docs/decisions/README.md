@@ -9,6 +9,7 @@ Short (under 1 page) records capturing every meaningful design choice across Sta
 - [002-model-config-and-thinking.md](./002-model-config-and-thinking.md) — Model Config, Thinking Separation & Wire Comparator (`Status: accepted`)
 - [003-loop-and-structured-output.md](./003-loop-and-structured-output.md) — Agent Loop, Structured Output Modes, Capabilities & Stage 3+ Track B Pivot (`Status: accepted`)
 - [004-tool-safety-and-hitl.md](./004-tool-safety-and-hitl.md) — Tool Sandboxing, `WrapperToolset` Guardrails & HITL Approval (`Status: accepted`)
+- [005-mcp-architecture-and-transport.md](./005-mcp-architecture-and-transport.md) — MCP Architecture, Transport Choice & Harness Guardrail Composition (`Status: accepted`)
 
 ## Template (`NNN-short-title.md`)
 

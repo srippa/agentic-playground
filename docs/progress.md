@@ -1,10 +1,10 @@
 # Lab Progress (`agentic-playground`)
 
-**Current Stage:** Stage 4 — MCP Glass Box (`Gate 1: Pre-Reading Ready`)
-**Active Cursor:** `Stage 4 → Gate 1` ([s04_mcp_glassbox/reading.md](../src/harness_lab/stages/s04_mcp_glassbox/reading.md))
+**Current Stage:** Stage 5 — Short- & Long-Term Memory (`Gate 1: Pre-Reading Ready`)
+**Active Cursor:** `Stage 5 → Gate 1` ([s05_memory_lab/reading.md](../src/harness_lab/stages/s05_memory_lab/reading.md))
 **Resume in a New Conversation:** [docs/session-handoff.md](./session-handoff.md)
 **Hardware Target:** MacBook Pro Apple Silicon (64 GB Unified Memory)
-**Last Updated:** 2026-11-30
+**Last Updated:** 2026-12-02
 
 ## Completed
 - Architecture & curriculum plan finalized in `agentic-playground-agy.md` (Hybrid Lab: Pure Harness Lab Stages 0–5 + Multi-Agent Trip-Planner Mini-Capstone & Model Arena in Stage 6).
@@ -33,6 +33,10 @@
   - Dependencies: verified stdlib `sqlite3` `ENABLE_FTS5` (`Python 3.13.18`); skipped `aiosqlite` until Stage 5.
   - Parts `3.1`–`3.4`: `tools/sandbox.py` (AST `eval_math`, resolved-path `list_files`/`read_file`/`write_note`, read-only `?mode=ro` `query_sandbox_db`/`aquery_sandbox_db`, `shell=False` allowlisted `run_readonly_cmd`), `scripts/seed_fixtures.py`, `tools/truncation.py` (3-mode truncation + `.tool_outputs/` spill, nonced framing, fail-closed permissions, `DoomLoopDetector`), `tools/wrappers.py` (`LabDeps`, `GuardrailToolset` with `for_run()` isolation, `ApprovalRequiredToolset`), `s03_tools_guardrails/run.py` + `lab stage 3`, and `TestModel`/`FunctionModel` security suite.
   - Gate 4 drills & ADR: verified 3-way `context-bomb` (`104,713` inline chars `off` vs. `2,201` chars + `104,512`-byte raw `.tool_outputs/call_bomb_1.txt` `spill`), `hitl-approve`/`hitl-deny` pause/resume, `injection` + `test_stage3_security.py` (`6 passed, 1 deselected`), and `doom-loop` tripwire; [004-tool-safety-and-hitl.md](./decisions/004-tool-safety-and-hitl.md) (`Status: accepted`).
+- **Stage 4 — MCP Glass Box (`s04_mcp_glassbox`) implemented & verified offline (`113 passed, 2 deselected`, `ruff` clean):**
+  - Dependencies: declared official `mcp>=2.3.0` (`mcp==2.3.0` `MCPServer` chosen over standalone `fastmcp`; `npx` Inspector skipped).
+  - Parts `4.1`–`4.3`: `mcp_servers/lab_kv_server.py` (sandboxed SQLite KV server exposing 5 tools, 2 resources `kv://schema` & `kv://recent-entries`, and prompt `audit_entries`, with PEP 562 lazy init + `stderr`-only logging), `mcp_servers/raw_mcp_client.py` (framework-free `stdio` stream tap capturing `McpWireFrame` JSONL traces + OpenAI tool translation), `s04_mcp_glassbox/track_b_mcp.py` (`MCPToolset` `.prefixed("mcp")` + `.filtered(...)` + Stage 3 `ApprovalRequiredToolset(GuardrailToolset(...))` + ASGI/loopback `StreamableHttpTransport`), and `s04_mcp_glassbox/run.py` + `lab stage 4`.
+  - Gate 4 drills & ADR: verified `roundtrip` (`15` JSON-RPC frames in `traces/s04-20261202T091719Z-mcp.jsonl`, Track B `stdio` `323.8 ms`), `filtered` (`9` total tools, `writes_hidden=True`), `hitl` approve/deny (`mcp_kv_set`), and `http-probe` (`44.9 ms` ASGI `streamable-http`); [005-mcp-architecture-and-transport.md](./decisions/005-mcp-architecture-and-transport.md) (`Status: accepted`).
 
 ## Stage × Gate × Parts Progress Matrix
 
@@ -42,14 +46,17 @@
 | **Stage 1** | [s01_raw_vs_pydantic](../src/harness_lab/stages/s01_raw_vs_pydantic/README.md) | ✅ Done | ✅ Done (models deferred) | `1.1` ✅ `1.2` ✅ `1.3` ✅ | `002-model-config-and-thinking.md` ✅ Accepted |
 | **Stage 2** | [s02_manual_vs_iter](../src/harness_lab/stages/s02_manual_vs_iter/README.md) | ✅ Done | ✅ Done (models deferred) | `2.1` ✅ `2.2` ✅ `2.3` ✅ | `003-loop-and-structured-output.md` ✅ Accepted |
 | **Stage 3** | [s03_tools_guardrails](../src/harness_lab/stages/s03_tools_guardrails/README.md) | ✅ Done | ✅ Done (stdlib; aiosqlite skipped) | `3.1` ✅ `3.2` ✅ `3.3` ✅ `3.4` ✅ | `004-tool-safety-and-hitl.md` ✅ Accepted |
-| **Stage 4** | [s04_mcp_glassbox](../src/harness_lab/stages/s04_mcp_glassbox/README.md) | ⏳ Pending | ⬜ Not started | `4.1` ⬜ `4.2` ⬜ `4.3` ⬜ | `005-mcp-architecture-and-transport.md` ⬜ |
-| **Stage 5** | [s05_memory_lab](../src/harness_lab/stages/s05_memory_lab/README.md) | ⬜ Not started | ⬜ Not started | `5.1` ⬜ `5.2` ⬜ `5.3` ⬜ | `006-memory-and-compaction.md` ⬜ |
+| **Stage 4** | [s04_mcp_glassbox](../src/harness_lab/stages/s04_mcp_glassbox/README.md) | ✅ Done | ✅ Done (`mcp==2.3.0` `MCPServer`; `fastmcp`/`npx` skipped) | `4.1` ✅ `4.2` ✅ `4.3` ✅ | `005-mcp-architecture-and-transport.md` ✅ Accepted |
+| **Stage 5** | [s05_memory_lab](../src/harness_lab/stages/s05_memory_lab/README.md) | ⏳ Pending | ⬜ Not started | `5.1` ⬜ `5.2` ⬜ `5.3` ⬜ | `006-memory-and-compaction.md` ⬜ |
 | **Stage 6** | [s06_observatory](../src/harness_lab/stages/s06_observatory/README.md) | ⬜ Not started | ⬜ Not started | `6.1` ⬜ `6.2` ⬜ `6.3` ⬜ `6.4` ⬜ `6.5` ⬜ | `007-eval-gatekeeper-and-capstone.md` ⬜ |
+| **Stage 7 (Epilogue)** | [Real Travel Agent Blueprint](../COURSE.md#stage-7-epilogue--real-travel-agent-architecture--sw-stack-blueprint) | *(Synthesizes 0–6)* | *(Separate repo)* | Blueprint & SW Stack Planning ⬜ | `008-travel-agent-sw-stack.md` ⬜ |
 
 ## Active Stage & Next Action
-- **Next:** Start **Stage 4 — Gate 1** by reviewing [src/harness_lab/stages/s04_mcp_glassbox/reading.md](../src/harness_lab/stages/s04_mcp_glassbox/reading.md) (MCP specification, `FastMCP`, `MCPToolset`, and `stdio` vs. Streamable HTTP).
+- **Next:** Start **Stage 5 — Gate 1** by reviewing [src/harness_lab/stages/s05_memory_lab/reading.md](../src/harness_lab/stages/s05_memory_lab/reading.md) (context engineering, KV-cache stability, compaction, SQLite FTS5 + RRF, and `mcpmemory.services` / `Hindsight` / `MemPalace` / `Mem0` / Karpathy `LLM Wiki`).
 
 ## Open Questions
 - **Resolved:** Python `3.13` (`3.13.18`) chosen and pinned; `uv 0.13.10`, `Ollama.app 0.40.18`, and Stage 0 Python packages installed.
 - **Deferred by User:** Local Ollama model pulls are intentionally deferred until needed (e.g., `lab doctor` in Part 0.3 / Gate 4 or Stage 1).
 - Penciled in `embeddinggemma-2:270m` (`https://gemma.ai/models/embeddinggemma/`) as the preferred `embed` candidate to revisit at Stage 5 Gate 2.
+- **Post-Course Epilogue (Stage 7):** Added **Stage 7 (Epilogue) — Real Travel Agent: Architecture & SW Stack Blueprint** to [COURSE.md](../COURSE.md) to collaboratively design and pick the software stack for a production Travel Agent project to be built in a separate git repository (noting [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) — Bases, YAML frontmatter, and Obsidian CLI/Headless — as a key Obsidian integration candidate).
+- **Stage 5 / Stage 7 Memory Reference:** Added [mcpmemory.services](https://mcpmemory.services/) (`doobidoo/mcp-memory-service`), [Hindsight](https://hindsight.ai/), [MemPalace](https://github.com/MemPalace/mempalace), and Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) gist alongside `mem0.ai` in [s05_memory_lab/reading.md](../src/harness_lab/stages/s05_memory_lab/reading.md) as a 5-way comparison set for Stage 5 (SQLite+FTS5+RRF vs. off-the-shelf memory layers & compiled Markdown wikis) and Stage 7's Travel Agent SW stack.

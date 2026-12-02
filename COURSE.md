@@ -46,7 +46,7 @@ For **each single part**:
 
 ---
 
-## Stage Index (Stages 0–6)
+## Stage Index (Stages 0–6 + Stage 7 Blueprint)
 
 | Stage | Directory & Guide | Pre-Reading | Installations | Parts | Stage ADR |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -57,6 +57,17 @@ For **each single part**:
 | **Stage 4** | [s04_mcp_glassbox/README.md](./src/harness_lab/stages/s04_mcp_glassbox/README.md) | [reading.md](./src/harness_lab/stages/s04_mcp_glassbox/reading.md) | [installation.md](./src/harness_lab/stages/s04_mcp_glassbox/installation.md) | `4.1`–`4.3` | `005-mcp-architecture-and-transport.md` |
 | **Stage 5** | [s05_memory_lab/README.md](./src/harness_lab/stages/s05_memory_lab/README.md) | [reading.md](./src/harness_lab/stages/s05_memory_lab/reading.md) | [installation.md](./src/harness_lab/stages/s05_memory_lab/installation.md) | `5.1`–`5.3` | `006-memory-and-compaction.md` |
 | **Stage 6** | [s06_observatory/README.md](./src/harness_lab/stages/s06_observatory/README.md) | [reading.md](./src/harness_lab/stages/s06_observatory/reading.md) | [installation.md](./src/harness_lab/stages/s06_observatory/installation.md) | `6.1`–`6.5` | `007-eval-gatekeeper-and-capstone.md` |
+| **Stage 7 (Epilogue)** | Real Travel Agent — Architecture & SW Stack Blueprint *(below; separate git repo)* | *(Synthesizes Stages 0–6)* | *(None in this repo)* | Collaborative Architecture & Stack Planning | `008-travel-agent-sw-stack.md` |
+
+### Stage 7 (Epilogue) — Real Travel Agent: Architecture & SW Stack Blueprint
+
+- **Purpose:** After completing Stages 0–6, hold a dedicated architecture and design chapter to jointly plan and choose the best software stack for your **real Travel Agent** (which will be implemented in a **separate git repository** based on this blueprint).
+- **Key Decisions We Will Make Together:**
+  1. **Core Harness, Models & Budgets:** Orchestration framework (e.g., PydanticAI v2 vs. alternatives), local Apple Silicon vs. cloud model routing, and step/token/cost guardrails.
+  2. **Knowledge & Freshness Pipeline:** Obsidian/personal vault refresh pass (`verified_at`, `status`, separating personal prose from machine-refreshed facts) and dual projections (stripping raw links from LLM context while preserving verified URLs for deterministic human UI rendering); evaluate [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (Obsidian-Flavored Markdown, YAML frontmatter, **Bases**, and **Obsidian CLI / Headless** vs. a custom MCP server) alongside Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern (`raw/` + `wiki/` + `index.md` + `log.md` with `Ingest` / `Query` / `Lint`).
+  3. **Tool & Integration Boundaries:** Direct in-process Python tools vs. MCP servers (`stdio` vs. Streamable HTTP) vs. sandboxed CLI, Hot Push MCP Resources vs. Cold Pull Tools, tool filtering/prefixing, and HITL approval policies.
+  4. **Memory, Observability & Evals:** Long-term store, compaction/KV-cache strategy, tracing/OTel, and Tier 1 / Tier 2 eval suite for the standalone project.
+- **Deliverables (authored in this repo before spinning up the new repo):** `docs/travel-agent-blueprint.md` (implementation blueprint & repo bootstrap checklist) and `docs/decisions/008-travel-agent-sw-stack.md` (`Status: proposed` → user `accepted`).
 
 ---
 

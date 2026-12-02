@@ -27,9 +27,9 @@ Do **not** implement ahead. Each part follows **Plan First → Implement & Run O
 
 | Part | Scope | Key Deliverables | Status |
 | :--- | :--- | :--- | :--- |
-| **Part 4.1** | Local `FastMCP` KV & Notes Server (`lab_kv_server.py`) | Scoped project-local MCP server exposing deterministic KV/notes tools & resources over `stdio` backed by `sandbox_data/` | ⬜ Not started |
-| **Part 4.2** | Track A Raw JSON-RPC 2.0 `stdio` Client | Framework-free `mcp` SDK client performing `initialize`, `tools/list`, and `tools/call` over `stdio` with exact JSON-RPC request/response framing logged for `--xray` | ⬜ Not started |
-| **Part 4.3** | Track B `MCPToolset` & Cross-Track Harness | Idiomatic `pydantic-ai` `MCPToolset` with tool prefixing, error handling, optional read-only Streamable HTTP probe, and `uv run lab stage 4 --xray` | ⬜ Not started |
+| **Part 4.1** | Local `FastMCP` KV & Notes Server (`lab_kv_server.py`) | Scoped project-local MCP server exposing deterministic KV/notes tools & resources over `stdio` backed by `sandbox_data/` | ✅ Done |
+| **Part 4.2** | Track A Raw JSON-RPC 2.0 `stdio` Client | Framework-free `mcp` SDK client performing `initialize`, `tools/list`, and `tools/call` over `stdio` with exact JSON-RPC request/response framing logged for `--xray` | ✅ Done |
+| **Part 4.3** | Track B `MCPToolset` & Cross-Track Harness | Idiomatic `pydantic-ai` `MCPToolset` with tool prefixing, error handling, optional read-only Streamable HTTP probe, and `uv run lab stage 4 --xray` | ✅ Done |
 
 ---
 

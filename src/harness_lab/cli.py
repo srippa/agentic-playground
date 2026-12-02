@@ -157,7 +157,8 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help=(
             "Stage scenario (Stage 2: multi-hop/self-correct/chaos; "
-            "Stage 3: context-bomb/hitl-approve/hitl-deny/injection/doom-loop)"
+            "Stage 3: context-bomb/hitl-approve/hitl-deny/injection/doom-loop; "
+            "Stage 4: roundtrip/filtered/hitl/http-probe)"
         ),
     )
     stage_parser.add_argument(
@@ -425,9 +426,43 @@ def main(argv: Sequence[str] | None = None, *, console: Console | None = None) -
             render_stage3_report(report_s3, out, xray=args.xray)
             return 0
 
+        if args.stage_num == 4:
+            os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
+            from harness_lab.stages.s04_mcp_glassbox.run import (
+                render_stage4_report,
+                run_stage4,
+            )
+
+            s4_scenario = args.scenario or "roundtrip"
+            try:
+                config = load_config(args.config)
+                report_s4 = asyncio.run(
+                    run_stage4(
+                        config,
+                        profile_name=args.profile,
+                        mode=args.mode,
+                        scenario=s4_scenario,
+                        offline=args.offline,
+                        hitl_mode=args.hitl,
+                        sandbox_root=args.sandbox_dir,
+                        traces_dir=args.traces_dir,
+                    )
+                )
+            except (ConfigError, ValueError) as exc:
+                out.print(f"[bold red]Config/Stage error:[/bold red] {exc}")
+                return 2
+            except httpx.HTTPError as exc:
+                out.print(
+                    f"[bold red]Runtime HTTP error:[/bold red] {exc}\n"
+                    "[yellow]Hint:[/yellow] Check `uv run lab doctor` or retry with `--offline`."
+                )
+                return 1
+            render_stage4_report(report_s4, out, xray=args.xray)
+            return 0
+
         out.print(
             f"[yellow]lab stage {args.stage_num}[/yellow] runner is not implemented yet "
-            "(implemented: Stages 1, 2, 3)."
+            "(implemented: Stages 1, 2, 3, 4)."
         )
         return 0
 

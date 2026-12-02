@@ -24,6 +24,10 @@
    - Mem0 Paper (Production Long-Term Memory): [https://arxiv.org/abs/2504.19413](https://arxiv.org/abs/2504.19413)
    - Zep / Graphiti (Temporal Knowledge Graphs): [https://github.com/getzep/graphiti](https://github.com/getzep/graphiti)
    - `sqlite-vec` (Native SQLite Vector Extension): [https://github.com/asg017/sqlite-vec](https://github.com/asg017/sqlite-vec)
+   - MCP Memory Service (`sqlite-vec` + BM25 hybrid search, knowledge-graph edges, consolidation, `stdio`/Streamable HTTP MCP): [https://mcpmemory.services/](https://mcpmemory.services/) ([GitHub](https://github.com/doobidoo/mcp-memory-service))
+   - Hindsight (Biomimetic Retain/Recall/Reflect memory, 4-way TEMPR vector+BM25+graph+temporal retrieval): [https://hindsight.ai/](https://hindsight.ai/)
+   - MemPalace (Local-first verbatim memory, zero-LLM write path, Wing/Room/Hall/Drawer hierarchy + MCP): [https://github.com/MemPalace/mempalace](https://github.com/MemPalace/mempalace)
+   - Andrej Karpathy — *LLM Wiki* (Compiled Git/Obsidian Markdown knowledge base: `raw/`, `wiki/`, `index.md`, `log.md`, and `Ingest` / `Query` / `Lint` operations vs. traditional RAG): [https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)
 
 ---
 
